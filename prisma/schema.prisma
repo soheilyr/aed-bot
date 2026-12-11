@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Money and rates are stored as decimal strings: SQLite has no exact decimal type.
+model UserSettings {
+  telegramId          String   @id
+  currency            String   @default("TOMAN")
+  digits              String   @default("EN")
+  grouping            Boolean  @default(true)
+  precision           Int      @default(0)
+  mode                String   @default("QUICK")
+  usdtFeePct          String   @default("0")
+  conversionFeePct    String   @default("0")
+  networkFeeUsdt      String   @default("0")
+  fixedCosts          String   @default("0")
+  directCommissionPct String   @default("0")
+  updatedAt           DateTime @updatedAt
+}
+
+model Calculation {
+  id                  String      @id
+  telegramId          String
+  createdAt           DateTime    @default(now())
+  directPrice         String
+  usdtPrice           String
+  aedRate             String
+  usdtFeePct          String
+  conversionFeePct    String
+  networkFeeUsdt      String
+  fixedCosts          String
+  directCommissionPct String
+  usdtAmount          String?
+  directCost          String
+  usdtCost            String
+  cheapestRoute       String
+  differencePerAed    String
+  quotations          Quotation[]
+
+  @@index([telegramId, createdAt])
+}
+
+model Quotation {
+  id            String      @id
+  telegramId    String
+  createdAt     DateTime    @default(now())
+  calculationId String
+  calculation   Calculation @relation(fields: [calculationId], references: [id], onDelete: Cascade)
+  route         String
+  profitType    String
+  profitValue   String
+  quantity      String
+  costPerAed    String
+  sellingPrice  String
+  totalPayment  String
+  grossProfit   String
+
+  @@index([telegramId, createdAt])
+}
+
+model Session {
+  telegramId String   @id
+  data       String
+  expiresAt  DateTime
+}
